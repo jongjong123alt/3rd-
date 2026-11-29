@@ -8,9 +8,19 @@ import app as project
 
 class GeminiTests(unittest.TestCase):
     def test_normalize_unknown_date(self):
-        data = {"title": "과제", "course": "", "due_date": "10월 24일",
+        # A relative date has no fixed day, so it must stay blank.
+        data = {"title": "과제", "course": "", "due_date": "다음 주 금요일",
                 "summary": "설명", "deliverables": ["PDF"], "tasks": ["보고서 작성"]}
         self.assertEqual(_normalize(data)["due_date"], "")
+        self.assertNotIn("due_note", _normalize(data))
+
+    def test_normalize_month_day_without_year_gets_year_and_note(self):
+        from datetime import date
+        data = {"title": "과제", "course": "", "due_date": "10월 24일",
+                "summary": "설명", "deliverables": ["PDF"], "tasks": ["보고서 작성"]}
+        result = _normalize(data, today=date(2026, 10, 1))
+        self.assertEqual(result["due_date"], "2026-10-24")
+        self.assertIn("2026년", result["due_note"])
 
     def test_missing_key(self):
         with patch.dict("os.environ", {"GEMINI_API_KEY": ""}):
