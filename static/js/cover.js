@@ -24,9 +24,15 @@
     { id: "dusk", label: "노을", tone: "dark", css: "linear-gradient(135deg,#3b2a5a,#d9826b)" },
   ];
 
+  // Accounts that never chose a cover start with the sage preset.
+  // Removing the cover stores {type:"none"} so the choice sticks.
+  const DEFAULT_COVER = { type: "preset", value: "sage", pos: 50 };
   const read = () => {
-    try { return JSON.parse(localStorage.getItem(key) || "null"); }
-    catch { return null; }
+    try {
+      const stored = JSON.parse(localStorage.getItem(key) || "null");
+      if (stored && stored.type === "none") return null;
+      return stored || { ...DEFAULT_COVER };
+    } catch { return { ...DEFAULT_COVER }; }
   };
   const write = (value) => {
     try {
@@ -102,7 +108,7 @@
 
   // Remove
   panel.querySelector("[data-cover-remove]").addEventListener("click", () => {
-    write(null); render(); say("커버를 제거했어요.");
+    write({ type: "none" }); render(); say("커버를 제거했어요.");
   });
 
   // Upload: validate, downscale, store as JPEG data URL
